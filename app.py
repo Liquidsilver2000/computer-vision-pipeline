@@ -274,7 +274,7 @@ hr { border-color:var(--line); }
         st.multiselect("Gallery and export classes", CLASSES, key="classes")
         st.radio("Gallery condition", ["Clean", "Occluded"], key="gallery_condition")
         st.radio("Main confusion matrix", ["Clean", "Occluded"], key="matrix_condition")
-        st.button("Reset to default scenario", on_click=reset_defaults, use_container_width=True)
+        st.button("Reset to default scenario", on_click=reset_defaults, width="stretch")
         st.markdown("---")
         st.caption(
             "Macro F1: unweighted mean of class F1 scores. Recall: correct predictions for a true class ÷ all images of that class. Occlusion fraction is approximate rectangle area, not the fraction of shape pixels hidden."
@@ -337,7 +337,7 @@ hr { border-color:var(--line); }
             data=settings_to_json(settings),
             file_name="computer_vision_settings.json",
             mime="application/json",
-            use_container_width=True,
+            width="stretch",
         )
 
     st.markdown("""<style>
@@ -423,13 +423,13 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                         else occluded_images[image_index]
                     )
                     with column:
-                        st.image(image, clamp=True, use_container_width=True)
+                        st.image(image, clamp=True, width="stretch")
                         st.button(
                             f"{record['image_id']} · {record['class_name']}",
                             key=f"gallery_{record['image_id']}",
                             on_click=select_image,
                             args=(record["image_id"],),
-                            use_container_width=True,
+                            width="stretch",
                         )
         with st.expander("Gallery records · table alternative"):
             st.dataframe(
@@ -444,7 +444,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                         "occluded_correct",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
     with inspector_column:
@@ -464,13 +464,13 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             clean_test_images[selected_index],
             caption="Clean reference",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         occluded_column.image(
             occluded_images[selected_index],
             caption=f"Occluded · {fraction:.0%} area",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         if selected["newly_misclassified"]:
             st.error("New error: clean was correct, but the occluded version is misclassified.")
@@ -492,21 +492,21 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             if matrix_is_clean
             else "Occluded confusion · count and row share",
         ),
-        use_container_width=True,
+        width="stretch",
         config={"displaylogo": False},
     )
     chart_right.plotly_chart(
         recall_figure(recalls, selected["class_name"]),
-        use_container_width=True,
+        width="stretch",
         config={"displaylogo": False},
     )
     with st.expander("Confusion matrices and class recall · table alternative"):
         table_left, table_right = st.columns(2)
         table_left.markdown("**Clean confusion counts**")
-        table_left.dataframe(clean_confusion, use_container_width=True)
+        table_left.dataframe(clean_confusion, width="stretch")
         table_right.markdown("**Occluded confusion counts**")
-        table_right.dataframe(occluded_confusion, use_container_width=True)
-        st.dataframe(recalls, use_container_width=True, hide_index=True)
+        table_right.dataframe(occluded_confusion, width="stretch")
+        st.dataframe(recalls, width="stretch", hide_index=True)
 
     st.markdown("## Clickable analysis workflow")
     tabs = st.tabs(
@@ -525,17 +525,17 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             "Sources are created before three augmentations. Shapes vary in size, rotation, position, brightness, occlusion and Gaussian noise. Variant zero remains clean in every split; test sources always use low-noise clean references. No real images or missing metadata are used."
         )
         input_left, input_right = st.columns([1.35, 1])
-        input_left.dataframe(dataset.metadata.head(15), use_container_width=True, hide_index=True)
+        input_left.dataframe(dataset.metadata.head(15), width="stretch", hide_index=True)
         display_quality = quality_report(dataset).copy()
         display_quality["Value"] = display_quality["Value"].map(
             lambda value: str(value) if not isinstance(value, (int, float)) else f"{value:.6g}"
         )
-        input_right.dataframe(display_quality, use_container_width=True, hide_index=True)
+        input_right.dataframe(display_quality, width="stretch", hide_index=True)
         distribution = (
             dataset.metadata.groupby(["split", "class_name"]).size().rename("images").reset_index()
         )
         st.markdown("**Actual split × class distribution**")
-        st.dataframe(distribution, use_container_width=True, hide_index=True)
+        st.dataframe(distribution, width="stretch", hide_index=True)
         st.info(
             "Source-isolation check: each source has exactly one split label across all three variants. Train, validation and test contain different source IDs, not merely different image IDs."
         )
@@ -551,28 +551,28 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             clean_test_images[selected_index],
             caption="Clean grayscale · [0,1]",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         map_columns[1].image(
             display_map(dx),
             caption="Horizontal derivative · normalized display",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         map_columns[2].image(
             display_map(dy),
             caption="Vertical derivative · normalized display",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         map_columns[3].image(
             magnitude / max(float(magnitude.max()), 1e-12),
             caption="Gradient magnitude",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         st.plotly_chart(
-            feature_vector_figure(test_features[selected_index]), use_container_width=True
+            feature_vector_figure(test_features[selected_index]), width="stretch"
         )
         st.dataframe(
             pd.DataFrame(
@@ -581,7 +581,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                     "normalized_gradient_weight": test_features[selected_index, :12],
                 }
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
         st.info(
@@ -595,7 +595,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
         )
         analysis_left, analysis_right = st.columns(2)
         analysis_left.markdown("**Actual validation candidate scores**")
-        analysis_left.dataframe(model.validation_scores, use_container_width=True, hide_index=True)
+        analysis_left.dataframe(model.validation_scores, width="stretch", hide_index=True)
         analysis_right.markdown(
             f"**Selected alpha:** {model.selected_alpha}  \n"
             f"**Majority class from train:** {model.majority_class}  \n"
@@ -604,12 +604,12 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             f"**Clean test images:** {len(test_features):,}  \n"
             f"**Model refit for occlusion:** no"
         )
-        st.dataframe(class_weight_summary(model), use_container_width=True, hide_index=True)
+        st.dataframe(class_weight_summary(model), width="stretch", hide_index=True)
         baseline_frame = pd.DataFrame(
             [clean_metrics.to_dict(), occluded_metrics.to_dict(), baseline_metrics.to_dict()]
         )
         st.markdown("**Model and identical-test majority baseline**")
-        st.dataframe(baseline_frame, use_container_width=True, hide_index=True)
+        st.dataframe(baseline_frame, width="stretch", hide_index=True)
 
     with tabs[3]:
         st.markdown("### Evaluation · errors, recalls and filtered exports")
@@ -642,7 +642,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                         "newly_misclassified",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         st.download_button(
@@ -659,7 +659,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                 occluded_recall=recalls["occluded_recall"].map(lambda value: f"{value:.1%}"),
                 recall_change=recalls["recall_change"].map(lambda value: f"{value:+.1%}"),
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -680,7 +680,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                 + "; ".join(changed["Setting"].tolist())
                 + ". All other default settings remain unchanged."
             )
-        st.dataframe(changes, use_container_width=True, hide_index=True)
+        st.dataframe(changes, width="stretch", hide_index=True)
         comparison_summary = pd.DataFrame(
             [
                 {
@@ -703,7 +703,7 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
                 },
             ]
         )
-        st.dataframe(comparison_summary, use_container_width=True, hide_index=True)
+        st.dataframe(comparison_summary, width="stretch", hide_index=True)
         st.markdown(
             f"The clean and occluded arrays contain the **same {len(test_features)} image IDs and source IDs**. Occlusion changes macro F1 by **{occluded_metrics.macro_f1 - clean_metrics.macro_f1:+.3f}** and adds **{occluded_metrics.errors - clean_metrics.errors} errors**. The clean array is compared after corruption and remains byte-identical."
         )
@@ -724,13 +724,13 @@ its gradients, predictions, confusion-matrix cell and class-level recall.
             clean_test_images[example_index],
             caption="Same clean source",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         example_columns[1].image(
             occluded_images[example_index],
             caption="Deterministically occluded copy",
             clamp=True,
-            use_container_width=True,
+            width="stretch",
         )
         st.info(
             "Interpretation boundary: these are synthetic geometric-image measurements only. No natural-image accuracy, customer, business-impact or deployment claim is made."
